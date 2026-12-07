@@ -1,0 +1,103 @@
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,textarea{touch-action:manipulation}
+.key{user-select:none;-webkit-user-select:none}
+.overlay{height:var(--visible-height,100dvh);top:var(--visible-top,0px);bottom:auto;overscroll-behavior:contain}
+.modal{max-height:calc(var(--visible-height,100dvh) - 40px);overscroll-behavior:contain;scroll-padding-block:20px}
+.account p,.word-explanation p{overflow-wrap:anywhere}
+.share-fallback{display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.6}
+.share-fallback textarea{width:100%;min-height:180px;padding:14px;font:inherit;font-size:16px;line-height:1.8;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;resize:vertical}
+
+@media(max-width:640px),(max-height:500px) and (max-width:1000px){
+  .app{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;min-height:100svh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .app>header{grid-column:1/-1;grid-row:1;padding-top:env(safe-area-inset-top)}
+  .header-inner{height:52px;padding:0 6px}
+  .header-actions{gap:0}
+  .wordmark{font-size:30px}
+  .icon{min-width:44px;min-height:44px;padding:10px}
+  .account-bar{grid-column:1;grid-row:2;justify-content:flex-start;padding:0 0 0 6px;gap:0;min-width:0}
+  .account-bar>span{display:none}
+  .account-bar .text-button{min-height:44px;padding:6px 8px;font-size:11px}
+  .community-nav{grid-column:2;grid-row:2;min-width:0;gap:4px;margin:0;padding:0 6px 0 0;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line);background:var(--panel)}
+  .community-nav button{min-height:44px;min-width:0;padding:6px 8px;font-size:11px;gap:4px;border:0;border-radius:6px}
+  .community-nav svg{flex-shrink:0}
+  .sync-message{grid-column:1/-1;overflow-wrap:anywhere}
+  .app>main{grid-column:1/-1;min-width:0;max-width:600px;padding:10px 6px calc(10px + env(safe-area-inset-bottom))}
+  .game-mode-tabs{width:min(100%,340px);margin-bottom:10px}
+  .game-mode-tabs button{flex:1;min-height:40px;padding:6px 12px;font-size:13px}
+  .intro{width:100%;min-width:0;padding:0 6px}
+  .edition{flex-wrap:wrap;gap:6px;font-size:10px;letter-spacing:1.4px}
+  .intro h1{font-size:22px;line-height:1.25;letter-spacing:-.6px;margin:7px 0 5px}
+  .intro p{font-size:12px;line-height:1.5;margin:0}
+  .board-wrap{margin-top:14px;--mobile-tile:clamp(34px,calc((100svh - 410px)/6),58px)}
+  .board{gap:5px}
+  .board-row{gap:5px}
+  .board .tile{width:var(--mobile-tile);height:var(--mobile-tile);font-size:clamp(23px,6.8vw,30px);flex-shrink:0}
+  .board-caption{margin:12px 0 16px;font-size:11px;max-width:100%;text-align:center}
+  .keyboard{width:100%;max-width:560px;gap:6px;margin:0 auto}
+  .key-row{gap:3px}
+  .key{height:50px;font-size:16px;border-radius:5px}
+  .key.wide{flex:1.35}
+  .key.enter-key{font-size:30px}
+  .input-note{font-size:11px;line-height:1.5;margin-top:12px;max-width:360px}
+  .practice-note{font-size:11px;line-height:1.5;margin:12px 6px 0}
+  .result{width:100%;padding:0 8px;line-height:1.5}
+  .result>div{flex-wrap:wrap;gap:8px}
+  .result .text-button,.result .share{min-height:44px;padding:10px 12px}
+  .result small{font-size:11px}
+  .word-explanation{max-width:420px;margin-bottom:18px}
+  .word-explanation>small{font-size:11px}
+  .app>footer{grid-column:1/-1;display:none}
+  .overlay{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .modal{max-height:calc(var(--visible-height,100dvh) - max(16px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));padding:28px 20px 24px;border-radius:12px;min-width:0}
+  .modal h2{padding-right:20px;font-size:24px}
+  .modal .close{top:5px;right:5px}
+  .modal p{font-size:14px;overflow-wrap:anywhere}
+  .modal .text-button{min-height:44px;padding-block:10px}
+  .setting{gap:12px}
+  .toggle{box-sizing:content-box;width:36px;height:19px;border:10px solid transparent;background-clip:padding-box;flex-shrink:0}
+  .toggle.on span{transform:translateX(17px)}
+  .period-tabs{gap:2px}
+  .period-tabs button{font-size:12px;min-height:44px}
+  .leaderboard-refresh{min-height:44px}
+  .leaderboard-table{table-layout:fixed}
+  .leaderboard-table thead th:first-child{width:43px}
+  .leaderboard-table thead th:nth-child(3),.leaderboard-table thead th:nth-child(4){width:53px}
+  .leaderboard-table thead th{letter-spacing:0;font-size:10px}
+  .leaderboard-table tbody th{overflow-wrap:anywhere}
+  .leaderboard-table small{font-size:11px;line-height:1.6}
+  .ranking-choice label{min-height:44px;align-items:center}
+  .ranking-choice input{flex-shrink:0;width:22px;height:22px;margin:0}
+}
+
+@media(max-width:360px){
+  .community-nav button{font-size:10px;padding-inline:5px}
+  .community-nav{gap:2px}
+  .account-bar .text-button{font-size:10px;padding-inline:5px}
+  .key-row{gap:2px}
+  .key.wide{flex:1.3}
+  .edition{font-size:9px;letter-spacing:1px}
+  .intro h1{font-size:20px}
+  .modal{padding-inline:16px}
+  .milestone-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+@media(max-width:640px) and (max-height:760px){
+  .intro p,.input-note,.board-caption{display:none}
+  .keyboard{margin-top:16px}
+  .key{height:48px}
+  .board-wrap{--mobile-tile:clamp(34px,calc((100svh - 440px)/6),52px);margin-top:12px}
+  .practice-note{margin-top:8px;font-size:10px}
+}
+
+@media(max-height:500px) and (orientation:landscape) and (max-width:1000px){
+  .app>main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);max-width:900px;gap:10px 18px;align-items:start;padding-inline:16px}
+  .game-mode-tabs{grid-column:1/-1;justify-self:center;margin:0}
+  .intro{grid-column:1/-1}
+  .intro h1,.intro p,.input-note{display:none}
+  .board-wrap{grid-column:1;grid-row:3/span 3;justify-self:center;margin:0;--mobile-tile:clamp(32px,8svh,42px)}
+  .keyboard{grid-column:2;grid-row:3;margin:0}
+  .key{height:46px}
+  .board-caption,.result{grid-column:2;grid-row:4;margin:0}
+  .word-explanation{grid-column:1/-1;grid-row:6;max-width:600px}
+  .practice-note{grid-column:2;grid-row:5;margin:0}
+}

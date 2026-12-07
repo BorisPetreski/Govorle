@@ -42,7 +42,7 @@ test('practice rejects invalid guesses and stops after win or six attempts', () 
 });
 test('restoring practice validates persisted state and rejects today as a target', () => {
   const game=submitPractice(newPractice(['мајка','книга'],'мајка'),'мајка',dictionary);
-  assert.deepEqual(restorePractice(JSON.parse(JSON.stringify(game)),answers,'мајка',dictionary),game);
+  assert.deepEqual(restorePractice(JSON.parse(JSON.stringify(game)),['мајка','книга'],'мајка',dictionary),game);
   assert.equal(restorePractice(game,answers,'книга',dictionary),null);
   assert.equal(restorePractice({...game,guesses:['abcde']},answers,'мајка',dictionary),null);
   assert.equal(restorePractice({...game,guesses:['книга','мајка']},answers,'мајка',dictionary),null);
@@ -55,4 +55,15 @@ test('daily rollover removes the new daily answer from a queued practice round',
   assert.deepEqual(next.guesses,[]);
   assert.equal(next.round,4);
   assert.equal(next.remaining.includes('книга'),false);
+});
+test('expanded pools refresh an old practice queue while preserving the active game', () => {
+  const saved={answer:'книга',guesses:['мајка'],remaining:['сонце'],round:4};
+  const restored=restorePractice(saved,answers,'мајка',dictionary);
+  assert.ok(restored);
+  assert.equal(restored.answer,saved.answer);
+  assert.deepEqual(restored.guesses,saved.guesses);
+  assert.equal(restored.round,4);
+  assert.equal(restored.poolSize,answers.length);
+  assert.equal(restored.remaining.length,answers.length-2);
+  assert.equal(new Set(restored.remaining).size,restored.remaining.length);
 });

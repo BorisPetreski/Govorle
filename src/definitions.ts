@@ -1,3 +1,5 @@
+import { additionalEntries } from './expandedDefinitions';
+
 export type Explanation = { word: string; kind: string; meaning: string; example: string };
 
 // Original, concise editorial glosses, not copied official dictionary entries.
@@ -92,7 +94,7 @@ const entries: [string, string, string, string][] = [
   ['полна','придавска форма','Женски род од „полн“: исполнета со содржина до својот капацитет.','Торбата беше полна со книги.'],
 ];
 
-export const explanations: Record<string, Explanation> = Object.fromEntries(entries.map(([word,kind,meaning,example]) => [word,{word,kind,meaning,example}]));
+export const explanations: Record<string, Explanation> = Object.fromEntries([...entries, ...additionalEntries].map(([word,kind,meaning,example]) => [word,{word,kind,meaning,example}]));
 export function dictionaryUrl(word: string) {
   return `https://makedonski.gov.mk/corpus/s?q=${encodeURIComponent(word)}`;
 }

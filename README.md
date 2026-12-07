@@ -16,7 +16,7 @@ Govorle is an independent project inspired by Wordle. It is not affiliated with 
 - **Personal milestones:** eight achievements covering wins, consecutive-day streaks, and quick solves.
 - **Sharing and accessibility:** spoiler-free emoji results, dark theme, high-contrast colors, reduced-motion support, and labeled controls.
 
-## Word lists: 13,267 guesses, 87 answers
+## Word lists: 13,267 guesses, 579 answers
 
 These are deliberately separate lists:
 
@@ -24,12 +24,14 @@ These are deliberately separate lists:
 | --- | ---: | --- |
 | `MK-dict.txt` | 261,460 source entries | Original downloaded word list |
 | `words-5-mk.txt` | 13,267 unique entries | Accepted five-letter guesses |
-| Filtered `answerCandidates` in `src/game.ts` | 87 words | Targets for both daily and practice games |
-| `src/definitions.ts` | 87 explanations | Editorial meanings and examples for the target words |
+| `answerCandidates` in `src/game.ts` | 579 words | Targets for daily and practice games |
+| `src/definitions.ts` + `src/expandedDefinitions.ts` | All 579 answers covered | Editorial meanings and examples |
 
-**All 13,267 entries are accepted as guesses; only 87 can currently be answers.** The answer list is a small starter selection, not the complete Macedonian five-letter vocabulary. Daily puzzles currently repeat after 87 days. Practice cycles through the other 86 targets, excluding today's daily answer.
+**All 13,267 entries are accepted as guesses; 579 can currently be answers.** The 492 added answers are individually authored entries with a meaning, grammatical label, and example. Automated checks require every target to have exactly five normalized Macedonian Cyrillic letters, appear in the source list, be unique, and have an explanation. This is a curated selection, not the complete Macedonian vocabulary or a professionally certified dictionary.
 
-The source list comes from [whoeverest/macedonian-words](https://github.com/whoeverest/macedonian-words). It is **not an export from the official Macedonian dictionary** and can include names, inflected forms, rare words, and mistakes. A linguistic review and a larger answer pool are still needed.
+The original first 87 daily puzzles are preserved through **March 3, 2027**. The first added word follows on **March 4, 2027**; the complete 579-word cycle runs before repeating. Practice immediately uses the larger pool, excluding the current daily answer (578 eligible targets). Older saved practice queues refresh to include the new words while preserving the active round.
+
+The source list comes from [whoeverest/macedonian-words](https://github.com/whoeverest/macedonian-words). It is **not an export from the official Macedonian dictionary** and can include names, inflected forms, rare words, and mistakes. Further linguistic review and vocabulary expansion are ongoing work.
 
 Explanations are original Govorle editorial text, not quotations from the official dictionary or exhaustive definitions. The [official dictionary](https://makedonski.gov.mk/) is linked as an external reference.
 
@@ -56,6 +58,20 @@ Open **http://127.0.0.1:5173**. The project works as a guest-only game without S
 
 Use a Macedonian keyboard layout or the on-screen keyboard. Latin transliteration is not automatically converted to Cyrillic.
 
+## Use on a phone
+
+The layout supports narrow portrait screens and landscape play, including all 31 touch keyboard letters, a larger Enter key, safe-area spacing for notches, and scrollable dialogs that follow the visible viewport. Very small screens can scroll rather than clipping controls. Practice and daily games keep separate progress when switching modes.
+
+For local testing, connect the phone and computer to the same Wi-Fi network and run:
+
+```sh
+npm run dev:lan
+```
+
+Open the **Network** URL printed by Vite on the phone, such as `http://192.168.1.20:5173`. A phone's `localhost` points to the phone itself, so use the computer's network address. For login confirmation and password recovery during LAN testing, add that exact origin/path to the Supabase redirect allowlist. Production should use HTTPS.
+
+On supported mobile browsers, sharing opens the system share sheet. Otherwise it copies the result, or provides selectable text if clipboard access is unavailable, including on an HTTP LAN connection.
+
 ## Configure Supabase
 
 ### 1. Add the public project configuration
@@ -77,10 +93,11 @@ Run these migrations **once, in order**, in Supabase's SQL Editor:
 
 1. [`202612070001_accounts.sql`](supabase/migrations/202612070001_accounts.sql) — profiles, private daily progress, signup trigger, ownership policies, and the progress-saving function.
 2. [`202612070002_community.sql`](supabase/migrations/202612070002_community.sql) — leaderboard opt-in, private word data, server scoring, immutable daily ranked results, and the leaderboard function.
+3. [`202612070003_expanded_answers.sql`](supabase/migrations/202612070003_expanded_answers.sql) - expanded answer pool and date-based server schedule matching the client.
 
-If the first migration is already applied, run only the second. These migrations are not designed to be rerun after success. You can also apply them with the Supabase CLI after linking the project.
+If earlier migrations are already applied, run only the remaining ones in order. These migrations are not designed to be rerun after success. You can also apply them with the Supabase CLI after linking the project.
 
-Practice mode and word explanations do not require another migration.
+The expanded practice pool and explanations work locally. Apply migration 003 before March 4, 2027, to keep daily cloud scoring aligned with the expanded client schedule.
 
 ### 3. Configure authentication
 
@@ -128,14 +145,24 @@ Personal milestones use saved personal games, including older games: first win, 
 ## Development and testing
 
 ```sh
-npm test          # Game, history, milestones, practice, and database regression tests
-npm run build    # TypeScript checking and production build
-npm run preview  # Serve the production build locally
+npm test             # Game, history, vocabulary, practice, and database checks
+npm run build        # TypeScript checking and production build
+npm run preview      # Serve the production build locally
+npm run test:mobile  # Mobile viewport, touch input, dialog, and sharing checks
 ```
 
-The test suite includes an isolated PostgreSQL engine through PGlite. It applies both migrations and checks scoring, ties, date filters, public opt-in, private-table access, row-level ownership, and immutable results. It does not modify the live Supabase project.
+The test suite includes an isolated PostgreSQL engine through PGlite. It applies all three migrations and checks scoring, ties, date filters, public opt-in, private-table access, row-level ownership, immutable results, and client/server schedule parity across two complete cycles. It does not modify the live Supabase project.
 
-Authentication emails, redirect configuration, deployed database permissions, and behavior in real browsers still need live verification.
+Playwright checks the game in an actual Chromium browser at 320, 375, 390, and 412-pixel phone widths, landscape, and desktop sizes. The suite defaults to the installed Microsoft Edge browser; set `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome instead. Tests run a separate guest-mode server on port 5174 and do not contact Supabase. Authentication emails, redirect configuration, deployed database permissions, and physical-device Safari behavior still need live verification.
+
+To use Chrome for browser tests from PowerShell:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = "chrome"
+npm run test:mobile
+```
+
+The current verification includes 30 logic/database tests and 24 browser checks across six viewport configurations. Browser checks cover horizontal overflow, touch targets, Cyrillic input, saved daily progress, mode switching, dialog boundaries, and manual sharing fallback.
 
 ## Project layout
 
@@ -146,6 +173,9 @@ src/
   practice.ts             Practice-round selection and restored-state validation
   usePractice.ts          Separate local practice session
   definitions.ts          Original Macedonian explanations and examples
+  expandedDefinitions.ts  Additional curated answers, explanations, and examples
+  schedule.ts             Date-based daily schedule with a frozen legacy period
+  mobile.css              Phone/landscape layouts and safe-area handling
   WordExplanation.tsx     Post-game explanation card
   Account.tsx             Authentication and profile interface
   useAccount.ts           Supabase session lifecycle
@@ -158,6 +188,8 @@ src/
 supabase/
   migrations/             Accounts and community SQL migrations
   README.md               Database setup and live checks
+tests/mobile/             Playwright viewport and touch-input checks
+playwright.config.ts      Browser test configuration and isolated dev server
 extract_words.py          Five-letter word extraction script
 MK-dict.txt               Upstream source list
 words-5-mk.txt            Accepted guesses
@@ -171,8 +203,8 @@ No application server is required for the current interface. Supabase provides a
 
 ## Current limitations and contribution notes
 
-- **Vocabulary coverage:** the 87-target pool needs expansion and Macedonian-language review. The accepted-guess list also needs cleaning.
-- **Schedule consistency:** the client answer order and the private database `answer_pool` must match. Do not reorder or resize the existing `v1` pool casually: the daily selection uses its length, so even appending targets changes later dates. Introduce a versioned schedule and a database migration when expanding it.
+- **Vocabulary review:** the 579-target pool has complete editorial explanations but still benefits from Macedonian-language review. The broader accepted-guess list also needs cleaning.
+- **Schedule consistency:** preserve the frozen legacy pool, and keep `schedule.ts`, the expanded answer order, and the private database schedule aligned. Future vocabulary changes require a date-safe schedule update and a database migration; changing array length alone can change future puzzles.
 - **Explanation coverage:** add an explanation and example for each new target; a test checks that all answer words have one.
 - **Competitive integrity:** points are calculated on the server and duplicate results are prevented, but the static frontend still contains the answer pool. This is a casual leaderboard, not a cheat-proof competition. Stronger controls require server-delivered puzzles and per-attempt submission.
 - **Content provenance:** links to the official dictionary do not make the imported word list or Govorle explanations official.

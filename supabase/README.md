@@ -31,7 +31,7 @@ Run the local logic tests with `npm test`. Live authentication, RLS, and email d
 
 ## Global leaderboard and personal milestones
 
-Run `migrations/202612070002_community.sql` in SQL Editor after the accounts migration. It is a one-time migration: do not rerun it after it has succeeded. It seeds all 13,267 accepted guesses and the exact 87-word v1 answer order into a private schema.
+Run `migrations/202612070002_community.sql` in SQL Editor after the accounts migration. It is a one-time migration: do not rerun it after it has succeeded. It seeds all 13,267 accepted guesses and the original 87-word v1 answer order into a private schema. Migration 003 extends the schedule as described below.
 
 The global board has daily, Monday-based weekly, and all-time filters using Europe/Skopje dates. Win points are `7 - attempts`; losses score zero. Ties are ordered by points, wins, then fewer total attempts, with identical totals sharing a rank. The top 50 entries plus the caller's own position are returned. Only explicitly opted-in profiles appear; change the checkbox under My Profile and save. Public data includes display names and aggregate statistics, not email addresses, IDs, answers, or guess history.
 
@@ -39,4 +39,11 @@ Private triggers validate dictionary membership, reject guesses following a solv
 
 This remains a casual leaderboard: the static frontend still contains the answer pool, and clients can automate valid submissions. Server-calculated scores prevent arbitrary points and duplicate results, but do not prove a player solved without assistance. Stronger competition would require server-delivered puzzles and per-attempt submission, rate limits, and abuse controls.
 
-`npm test` includes isolated PostgreSQL tests using PGlite; these apply both migrations to an in-memory database and check scoring, immutable daily results, ties, date filters, top-50/self rankings, profile opt-in, private table permissions, and row-level ownership. No live Supabase data is used. Authentication emails and the deployed database still require live checks after the migration is applied.
+`npm test` includes isolated PostgreSQL tests using PGlite; these apply all migrations to an in-memory database and check scoring, immutable daily results, ties, date filters, top-50/self rankings, profile opt-in, private table permissions, and row-level ownership. No live Supabase data is used. Authentication emails and the deployed database still require live checks after the migration is applied.
+
+
+## Expanded answer pool (migration 003)
+
+After migrations 001 and 002, run `migrations/202612070003_expanded_answers.sql` once. The migration leaves the legacy 87-word table intact and creates a private 579-word expanded pool. A private date-based resolver keeps the original daily answers through 2027-03-03, then uses the expanded order beginning 2027-03-04. The existing progress validator and scoring trigger call this resolver, preserving the `v1` history format and all prior results.
+
+Apply this migration before 2027-03-04 to avoid client/server disagreement for new daily puzzles. Practice uses all 579 explained targets immediately and does not call the database. Database regression tests compare every answer in two full cycles against the client resolver and check the legacy schedule is unchanged. Future pool changes must preserve prior dates and update both the client and database schedule explicitly.

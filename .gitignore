@@ -8,3 +8,6 @@ id_ed25519*
 .env
 .env.*
 !.env.example
+
+playwright-report/
+test-results/

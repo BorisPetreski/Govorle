@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import { answerCandidates, legacyAnswerCandidates } from './game.ts';
+import { answerForDate } from './schedule.ts';
 
 test('community migrations and permission boundaries', async t => {
   const db = new PGlite();
@@ -14,10 +16,20 @@ test('community migrations and permission boundaries', async t => {
       grant usage on schema auth to anon,authenticated;`);
     await db.exec(readFileSync('supabase/migrations/202612070001_accounts.sql','utf8'));
     await db.exec(readFileSync('supabase/migrations/202612070002_community.sql','utf8'));
+    await db.exec(readFileSync('supabase/migrations/202612070003_expanded_answers.sql','utf8'));
+    await t.test('expanded server pool and two cycles of scheduled answers match the client', async () => {
+      const {rows:expanded}=await db.query<{word:string}>('select word from govorle_private.expanded_answer_pool order by position');
+      assert.deepEqual(expanded.map(row=>row.word),answerCandidates);
+      const {rows:legacy}=await db.query<{word:string}>('select word from govorle_private.answer_pool order by position');
+      assert.deepEqual(legacy.map(row=>row.word),legacyAnswerCandidates);
+      const {rows:scheduled}=await db.query<{day:string;word:string}>(`select (date '2026-12-07'+n)::text as day,
+        govorle_private.answer_for_date(date '2026-12-07'+n) as word from generate_series(0,$1::integer) n`,[answerCandidates.length*2]);
+      for(const row of scheduled) assert.equal(row.word,answerForDate(row.day),row.day);
+    });
     const ids = ['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
     for (const [i,id] of ids.entries()) await db.query(`insert into auth.users values($1,$2::jsonb)`,[id,JSON.stringify({display_name:`Играч ${i+1}`})]);
     const {rows:[{day,answer}]} = await db.query<{day:string; answer:string}>(`select ((now() at time zone 'Europe/Skopje')::date)::text as day,
-      (select word from govorle_private.answer_pool where position=mod((now() at time zone 'Europe/Skopje')::date-date '2026-12-07',(select count(*)::int from govorle_private.answer_pool))+1) as answer`);
+      govorle_private.answer_for_date((now() at time zone 'Europe/Skopje')::date) as answer`);
     const wrong = answer === 'мајка' ? 'книга' : 'мајка';
     async function asUser<T>(id: string, operation: () => Promise<T>): Promise<T> {
       await db.query(`select set_config('request.jwt.claim.sub',$1,false)`,[id]);
@@ -68,6 +80,8 @@ test('community migrations and permission boundaries', async t => {
         assert.equal((await leaders()).rows.length,3);
         await assert.rejects(db.exec('select * from public.profiles'),/permission denied/);
         await assert.rejects(db.exec('select * from govorle_private.answer_pool'),/permission denied/);
+        await assert.rejects(db.exec('select * from govorle_private.expanded_answer_pool'),/permission denied/);
+        await assert.rejects(db.query('select govorle_private.answer_for_date($1)',[day]),/permission denied/);
         await assert.rejects(db.query('select public.save_game_progress($1::jsonb)',['[]']),/permission denied/);
       } finally {await db.exec('reset role');}
     });
