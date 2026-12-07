@@ -4,3 +4,7 @@ dist/
 .git-sha1-backup-*/
 .git-sha256-tmp/
 id_ed25519*
+.env.local
+.env
+.env.*
+!.env.example
